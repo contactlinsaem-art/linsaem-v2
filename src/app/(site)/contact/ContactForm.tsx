@@ -27,6 +27,12 @@ export function ContactForm() {
   const erreurs = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   const valeurs = state.status === "error" ? (state.values ?? {}) : {};
   const formuleUrl = params.get("formule") ?? "";
+  // Commande depuis une maquette personnalisée (/demo/<slug>) : message prérempli avec son adresse.
+  const maquette = params.get("maquette");
+  const messageMaquette =
+    maquette && /^[a-z0-9-]{1,60}$/.test(maquette)
+      ? `Bonjour, je souhaite commander le site présenté dans ma maquette : https://www.linsaem.fr/demo/${maquette}\n\nMon activité : `
+      : undefined;
 
   // Après un envoi refusé : le message d'erreur reçoit le focus pour être annoncé.
   useEffect(() => {
@@ -139,7 +145,7 @@ export function ContactForm() {
         }
         required
         maxLength={3000}
-        defaultValue={valeurs.message}
+        defaultValue={valeurs.message ?? messageMaquette}
         error={erreurs.message}
       />
 

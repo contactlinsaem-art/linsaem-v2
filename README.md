@@ -93,3 +93,13 @@ champ piège → validation Zod → Cloudflare Turnstile → email à LINSAEM (R
 Dans `next.config.ts` (vérifiées par `tests/redirections.spec.ts`) : `/demos` et `/demos/<modèle>` → `/modeles…` (301) ; `/login`, `/register` et `/dashboard/*` → accueil ; `/politique-de-confidentialite` → `/confidentialite` ; anciennes routes v2 (`/admin`, `/set-password`…) ; pages `.html` de la v1 (`/index.html` → accueil, 301) ; anciens slugs des modèles renommés (301).
 
 Les noms des modèles doivent être manifestement fictifs : avant d'en créer ou d'en renommer un, vérifier qu'aucune entreprise ne le porte (annuaire-entreprises.data.gouv.fr et recherche web). Téléphones dans les plages réservées à la fiction par l'ARCEP, emails en `.example`, adresses inexistantes.
+
+## Maquettes clients (/demo/<slug>)
+
+Une page de démonstration par prospect, à ses couleurs, pour lui montrer son futur site et l'inviter à commander.
+
+- Données : `src/content/demos.ts` (copier l'entrée `exemple-institut`). Ambiances : `elegant`, `moderne`, `chaleureux`.
+- Photos facultatives : `public/demos/<slug>/…`, référencées par `/demos/<slug>/fichier.jpg`.
+- Page : bandeau LINSAEM, site d'une page (accueil, services, à propos, galerie, contact), puis l'offre et le bouton « Commander ce site ».
+- La commande ouvre `/contact?type=vitrine&formule=<id>&maquette=<slug>` : formule présélectionnée et message prérempli avec l'adresse de la maquette.
+- Pages non indexées (noindex), absentes du sitemap, liées nulle part. Après `expireLe`, 404 (vérifié toutes les heures).
