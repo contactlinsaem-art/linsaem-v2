@@ -4,6 +4,7 @@ import { imageGenerale } from "@/lib/seo";
 import { demos, estVisible, getDemo } from "@/content/demos";
 import { SiteDemo } from "@/components/demos/SiteDemo";
 import { SiteDemoSauge } from "@/components/demos/SiteDemoSauge";
+import { SiteDemoPaysage } from "@/components/demos/SiteDemoPaysage";
 import { BandeauDemo, BoutonFlottant, CommandeDemo } from "@/components/demos/CommandeDemo";
 
 /**
@@ -47,7 +48,13 @@ export default async function DemoPage({ params }: PageProps<"/demo/[slug]">) {
     <>
       <BandeauDemo demo={demo} />
       <main id="contenu" className="pb-20 sm:pb-0">
-        {demo.gabarit === "sauge" ? <SiteDemoSauge demo={demo} /> : <SiteDemo demo={demo} />}
+        {demo.gabarit === "sauge" ? (
+          <SiteDemoSauge demo={demo} />
+        ) : demo.gabarit === "paysage" ? (
+          <SiteDemoPaysage demo={demo} />
+        ) : (
+          <SiteDemo demo={demo} />
+        )}
         <CommandeDemo demo={demo} />
       </main>
       <BoutonFlottant demo={demo} />

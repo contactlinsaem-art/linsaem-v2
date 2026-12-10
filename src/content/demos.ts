@@ -32,8 +32,15 @@ export type DemoClient = {
    * - standard (par défaut) : site d'une page générique, typographie selon « ambiance »
    * - sauge : reprend la mise en page du modèle Maison Sauge (hero éditorial, bandeau défilant,
    *   prestations filtrables, bloc coloré, réalisations) ; « ambiance » est alors ignorée
+   * - paysage : artisans du bâtiment et de l'extérieur (hero photo plein écran, trois pôles d'activité,
+   *   étapes du chantier, réalisations en mosaïque, zone d'intervention) ; « ambiance » est ignorée
    */
-  gabarit?: "standard" | "sauge";
+  gabarit?: "standard" | "sauge" | "paysage";
+  /**
+   * Autres versions de maquette du même prospect : un sélecteur apparaît dans le bandeau LINSAEM.
+   * Lister toutes les versions, y compris la page courante.
+   */
+  variantes?: { slug: string; libelle: string }[];
   /**
    * Typographies du gabarit standard :
    * - elegant : titres à empattements fins, ton raffiné (beauté, mode, bien-être, architecture)
@@ -66,7 +73,7 @@ export type DemoClient = {
   /** Petite photo superposée au hero (gabarit sauge) */
   photoSecondaire?: PhotoDemo;
   /** Catégories de services, affichées en filtres (gabarit sauge) ; « categorie » de chaque service = « valeur » */
-  categoriesServices?: { valeur: string; libelle: string }[];
+  categoriesServices?: { valeur: string; libelle: string; description?: string }[];
   services: { titre: string; description: string; prix?: string; categorie?: string; photo?: PhotoDemo }[];
   apropos: { titre: string; paragraphes: string[]; photo?: PhotoDemo };
   /** Courts arguments affichés en bandeau (« Sur rendez-vous », « Intervention sous 48 h »…) */
@@ -74,6 +81,12 @@ export type DemoClient = {
   galerie?: PhotoDemo[];
   /** Chantiers ou projets réels du prospect (gabarit sauge) */
   realisations?: { titre: string; lieu?: string; description: string; photo?: PhotoDemo }[];
+  /** Déroulé d'une intervention (gabarit paysage) */
+  etapes?: { titre: string; texte: string }[];
+  /** Villes ou secteurs d'intervention (gabarit paysage) */
+  zones?: string[];
+  /** Types de clients servis (gabarit paysage) */
+  clienteles?: { titre: string; texte: string }[];
   /** Chiffres réels uniquement (jamais inventés) */
   chiffres?: { valeur: number; suffixe?: string; libelle: string }[];
   contact: {
@@ -92,84 +105,190 @@ export type DemoClient = {
   expireLe?: string;
 };
 
-export const demos: DemoClient[] = [
-  {
-    // Prospect Instagram @garden_precision, déc. 2026 : intéressé par la formule à 11,99 €, aime le modèle Maison Sauge.
-    slug: "garden-precision",
-    nom: "Garden Precision",
-    metier: "Paysagiste",
-    ville: "Clermont-Ferrand",
-    gabarit: "sauge",
-    ambiance: "elegant",
-    couleurs: { principale: "#3f5a36", fond: "#f4efe6", texte: "#22261f" },
-    surtitre: "Paysagiste · Clermont-Ferrand & alentours",
-    accroche: "Des jardins travaillés",
-    accrocheEmphase: "avec précision",
-    introduction:
-      "Création, entretien et rénovation de jardins, terrasses et espaces verts, pour les particuliers comme pour les professionnels, à Clermont-Ferrand et dans tout le Puy-de-Dôme.",
-    appelAction: "Demander un devis",
-    photoPrincipale: { src: "/demos/garden-precision/jardin-piscine.jpg", alt: "Jardin paysager avec piscine, pelouse et massifs plantés sous un ciel bleu" },
-    photoSecondaire: { src: "/demos/garden-precision/terrasse-bois-piscine.jpg", alt: "" },
-    atouts: ["Devis gratuit", "Particuliers & professionnels", "Création · Entretien · Rénovation", "Clermont-Ferrand & Puy-de-Dôme", "Finitions soignées"],
-    categoriesServices: [
-      { valeur: "creation", libelle: "Création" },
-      { valeur: "entretien", libelle: "Entretien" },
-      { valeur: "renovation", libelle: "Rénovation" },
-    ],
-    services: [
-      { categorie: "creation", titre: "Terrasses & dallages", description: "Dallage en grès cérame, pavage et terrasses : des surfaces robustes et élégantes, posées dans les règles de l'art.", photo: { src: "/demos/garden-precision/allee-paves.jpg", alt: "Allée en pavés posée le long d'une maison, bordée de végétation" } },
-      { categorie: "creation", titre: "Maçonnerie paysagère", description: "Murs de soutènement, bordures, bandes de propreté et cheminements, en pierre, bois ou acier.", photo: { src: "/demos/garden-precision/soutenement-chene.jpg", alt: "Mur de soutènement en poutres de chêne maintenues par des profilés acier" } },
-      { categorie: "creation", titre: "Aménagement de jardin", description: "Plantations et espaces végétalisés conçus avec vous, pour un extérieur facile à vivre et à entretenir.", photo: { src: "/demos/garden-precision/massif-arbustes.jpg", alt: "Massif d'arbustes taillés devant une maison" } },
-      { categorie: "entretien", titre: "Entretien des espaces verts", description: "Tonte, taille, débroussaillage et nettoyage, en intervention régulière ou ponctuelle.", photo: { src: "/demos/garden-precision/haie-taillee.jpg", alt: "Haie arrondie fraîchement taillée" } },
-      { categorie: "entretien", titre: "Taille d'arbres et d'oliviers", description: "Une taille raisonnée et structurée, qui met l'arbre en valeur et préserve sa vigueur.", photo: { src: "/demos/garden-precision/arbre-taille.jpg", alt: "Grand arbre taillé dans un jardin" } },
-      { categorie: "entretien", titre: "Abattage", description: "Abattage d'arbres en toute sécurité, y compris dans les zones difficiles d'accès.", photo: { src: "/demos/garden-precision/abattage.jpg", alt: "Branches d'un arbre abattu au sol dans un jardin" } },
-      { categorie: "renovation", titre: "Rénovation d'extérieurs", description: "Reprise d'allées, de terrasses et de jardins vieillissants pour leur redonner une seconde vie.", photo: { src: "/demos/garden-precision/jardin-renove.jpg", alt: "Jardin rénové avec terrasse et salon d'extérieur" } },
-      { categorie: "renovation", titre: "Travaux bois sur mesure", description: "Habillages, ouvertures et structures en bois, ajustés à votre extérieur.", photo: { src: "/demos/garden-precision/travaux-bois.jpg", alt: "Découpe d'une pièce de bois à la scie circulaire sur chantier" } },
-    ],
-    apropos: {
-      titre: "La précision, jusque dans les finitions",
-      paragraphes: [
-        "Garden Precision accompagne particuliers, professionnels et collectivités dans la création, l'entretien et la rénovation de leurs extérieurs.",
-        "Chaque chantier commence par l'écoute de vos besoins : réduire l'entretien, créer une terrasse, sécuriser un terrain… Les prestations sont sur mesure, avec un devis personnalisé et gratuit.",
-      ],
-      photo: { src: "/demos/garden-precision/chantier.jpg", alt: "Paysagiste de Garden Precision au travail sur un chantier" },
+/* ------------------------------------------------------------------------------------------------
+ * Garden Precision (Instagram @garden_precision), paysagiste à Clermont-Ferrand — déc. 2026.
+ * Intéressé par la formule à 11,99 €, aime le modèle Maison Sauge. Deux versions à lui présenter.
+ * Contenus tirés de son compte Instagram ; photos issues de ses publications (maquette privée).
+ * ---------------------------------------------------------------------------------------------- */
+
+const photo = (fichier: string, alt: string): PhotoDemo => ({ src: `/demos/garden-precision/${fichier}.jpg`, alt });
+
+const variantesGarden = [
+  { slug: "garden-precision", libelle: "Version éditoriale" },
+  { slug: "garden-precision-paysage", libelle: "Version paysage" },
+];
+
+const gardenPrecisionBase: Omit<DemoClient, "slug" | "gabarit" | "accroche"> = {
+  nom: "Garden Precision",
+  metier: "Paysagiste",
+  ville: "Clermont-Ferrand",
+  ambiance: "elegant",
+  variantes: variantesGarden,
+  couleurs: { principale: "#3f5a36", fond: "#f4efe6", texte: "#22261f" },
+  surtitre: "Paysagiste · Clermont-Ferrand & alentours",
+  introduction:
+    "Paysagiste à Clermont-Ferrand, Garden Precision conçoit, entretient et rénove vos extérieurs : terrasses, allées, maçonnerie paysagère, plantations et taille. Un seul interlocuteur, de la première visite aux dernières finitions.",
+  appelAction: "Demander un devis",
+  photoPrincipale: photo("jardin-piscine", "Jardin paysager avec piscine, pelouse et massifs plantés sous un ciel bleu"),
+  photoSecondaire: photo("terrasse-bois-piscine", ""),
+  atouts: ["Devis gratuit", "Particuliers & professionnels", "Création · Entretien · Rénovation", "Clermont-Ferrand & Puy-de-Dôme", "Finitions soignées"],
+  categoriesServices: [
+    {
+      valeur: "creation",
+      libelle: "Création",
+      description: "Terrasses, allées, murets et plantations : nous donnons forme à l'extérieur dont vous rêvez, pensé pour durer.",
     },
-    realisations: [
-      {
-        titre: "Un extérieur sans contrainte",
-        lieu: "Vichy",
-        description:
-          "Pour réduire l'entretien : bande de propreté maçonnée, bande végétalisée côté maison pour les aromates et cheminement en cailloux blanc cassé.",
-        photo: { src: "/demos/garden-precision/vichy-cheminement.jpg", alt: "Cheminement en cailloux blanc cassé bordé d'une bande maçonnée, le long d'une clôture" },
-      },
-      {
-        titre: "Terrasse en bois de cumaru",
-        lieu: "Clermont-Ferrand",
-        description: "Rénovation complète des extérieurs d'une maison en ville, avec la pose d'une terrasse en bois exotique, lame après lame.",
-        photo: { src: "/demos/garden-precision/terrasse-cumaru.jpg", alt: "Terrasse en bois exotique devant une maison" },
-      },
-      {
-        titre: "Cuisine d'été et bardage bois",
-        lieu: "Puy-de-Dôme",
-        description: "Un coin cuisine extérieur habillé de bois, pensé pour profiter du jardin aux beaux jours.",
-        photo: { src: "/demos/garden-precision/cuisine-ete.jpg", alt: "Cuisine d'été et mur habillé de bois dans un jardin" },
-      },
-      {
-        titre: "Dallage en grès cérame",
-        lieu: "Puy-de-Dôme",
-        description: "Un dallage gris qui allie robustesse et élégance, pour un extérieur facile à vivre.",
-        photo: { src: "/demos/garden-precision/dallage-gres.jpg", alt: "Terrasse en dallage de grès cérame gris" },
-      },
-    ],
-    contact: {
-      telephone: "06 21 72 17 59",
-      adresse: "à Clermont-Ferrand et alentours",
-      instagram: "garden_precision",
+    {
+      valeur: "entretien",
+      libelle: "Entretien",
+      description: "Tonte, taille, débroussaillage, abattage : un jardin net en toute saison, en intervention régulière ou ponctuelle.",
     },
-    formule: "business",
-    creeLe: "2026-12-09",
-    expireLe: "2027-01-31",
+    {
+      valeur: "renovation",
+      libelle: "Rénovation",
+      description: "Allées fatiguées, terrasse vieillissante, jardin laissé de côté : nous redonnons vie à l'existant.",
+    },
+  ],
+  services: [
+    {
+      categorie: "creation",
+      titre: "Terrasses & dallages",
+      description:
+        "Grès cérame, pavés ou bois exotique : des terrasses et des allées stables et bien drainées, posées avec des finitions nettes, faites pour durer.",
+      photo: photo("allee-paves", "Allée en pavés posée le long d'une maison, bordée de végétation"),
+    },
+    {
+      categorie: "creation",
+      titre: "Maçonnerie paysagère",
+      description:
+        "Murs de soutènement en chêne et acier, bordures, bandes de propreté, cheminements : des ouvrages solides qui structurent votre terrain et réduisent l'entretien.",
+      photo: photo("soutenement-chene", "Mur de soutènement en poutres de chêne maintenues par des profilés acier"),
+    },
+    {
+      categorie: "creation",
+      titre: "Aménagement de jardin",
+      description:
+        "Plantations, massifs, gravier décoratif, coin aromatique : un jardin dessiné selon vos usages, beau toute l'année et simple à entretenir.",
+      photo: photo("massif-arbustes", "Massif d'arbustes taillés devant une maison"),
+    },
+    {
+      categorie: "entretien",
+      titre: "Entretien des espaces verts",
+      description:
+        "Tonte, taille de haies, débroussaillage et nettoyage : un entretien sur mesure, ponctuel ou à l'année, pour un extérieur toujours soigné.",
+      photo: photo("haie-taillee", "Haie arrondie fraîchement taillée"),
+    },
+    {
+      categorie: "entretien",
+      titre: "Taille d'arbres et d'oliviers",
+      description:
+        "Une taille raisonnée qui respecte la forme naturelle de chaque arbre, met sa silhouette en valeur et préserve sa vigueur.",
+      photo: photo("arbre-taille", "Grand arbre taillé dans un jardin"),
+    },
+    {
+      categorie: "entretien",
+      titre: "Abattage",
+      description:
+        "Abattage d'arbres en toute sécurité, y compris dans les zones difficiles d'accès, par une équipe équipée pour tous types de chantiers.",
+      photo: photo("abattage", "Branches d'un arbre abattu au sol dans un jardin"),
+    },
+    {
+      categorie: "renovation",
+      titre: "Rénovation d'extérieurs",
+      description:
+        "Nous reprenons allées, terrasses et massifs existants pour leur redonner une seconde vie, sans forcément tout refaire.",
+      photo: photo("jardin-renove", "Jardin rénové avec terrasse et salon d'extérieur"),
+    },
+    {
+      categorie: "renovation",
+      titre: "Travaux bois sur mesure",
+      description:
+        "Bardages, cuisines d'été, habillages et structures en bois, réalisés sur mesure pour prolonger la maison vers le jardin.",
+      photo: photo("travaux-bois", "Découpe d'une pièce de bois à la scie circulaire sur chantier"),
+    },
+  ],
+  apropos: {
+    titre: "La précision, jusque dans les finitions",
+    paragraphes: [
+      "Garden Precision est une entreprise de paysage installée à Clermont-Ferrand. Particuliers, professionnels et collectivités lui confient la création, l'entretien et la rénovation de leurs extérieurs, partout dans le Puy-de-Dôme.",
+      "La méthode est simple : écouter votre besoin, vous proposer une solution claire et chiffrée, puis soigner chaque détail du chantier. Le devis est personnalisé et gratuit.",
+    ],
+    photo: photo("chantier", "Paysagiste de Garden Precision au travail sur un chantier"),
   },
+  realisations: [
+    {
+      titre: "Un extérieur sans contrainte",
+      lieu: "Vichy",
+      description:
+        "Objectif du client : moins d'entretien. Une bande de propreté maçonnée, une bande plantée côté maison pour les aromates et un cheminement en gravier blanc cassé.",
+      photo: photo("vichy-cheminement", "Cheminement en cailloux blanc cassé bordé d'une bande maçonnée, le long d'une clôture"),
+    },
+    {
+      titre: "Terrasse en bois de cumaru",
+      lieu: "Clermont-Ferrand",
+      description:
+        "Rénovation complète des extérieurs d'une maison en ville, avec la pose d'une terrasse en bois exotique, lame après lame, au bord de la piscine.",
+      photo: photo("terrasse-cumaru", "Terrasse en bois exotique devant une maison"),
+    },
+    {
+      titre: "Dallage en grès cérame",
+      lieu: "Puy-de-Dôme",
+      description: "Un dallage gris grand format, robuste et facile à entretenir, pour une terrasse lumineuse et contemporaine.",
+      photo: photo("dallage-gres", "Terrasse en dallage de grès cérame gris"),
+    },
+    {
+      titre: "Cuisine d'été et bardage bois",
+      lieu: "Puy-de-Dôme",
+      description: "Un coin cuisine extérieur habillé de bois, pensé pour profiter du jardin aux beaux jours.",
+      photo: photo("cuisine-ete", "Cuisine d'été et mur habillé de bois dans un jardin"),
+    },
+  ],
+  etapes: [
+    { titre: "Premier échange", texte: "Vous décrivez votre projet par téléphone ou par message, et nous convenons d'une visite." },
+    { titre: "Visite et devis gratuit", texte: "Sur place, nous étudions votre terrain et vos envies, puis vous remettons un devis détaillé." },
+    { titre: "Réalisation", texte: "Le chantier est mené avec méthode, dans le respect des délais annoncés et de votre propriété." },
+    { titre: "Suivi", texte: "Un entretien régulier est possible pour garder votre extérieur au meilleur de sa forme." },
+  ],
+  zones: ["Clermont-Ferrand", "Royat", "Vichy", "Tout le Puy-de-Dôme"],
+  clienteles: [
+    { titre: "Particuliers", texte: "Jardin, terrasse, abords de piscine : créer, entretenir ou rénover l'extérieur de votre maison." },
+    {
+      titre: "Professionnels & collectivités",
+      texte: "Espaces verts d'entreprises, de résidences ou de communes : interventions ponctuelles ou entretien à l'année.",
+    },
+  ],
+  contact: {
+    telephone: "06 21 72 17 59",
+    adresse: "à Clermont-Ferrand et alentours",
+    instagram: "garden_precision",
+  },
+  formule: "business",
+  creeLe: "2026-12-09",
+  expireLe: "2027-01-31",
+};
+
+/** Version 1 : mise en page du modèle Maison Sauge, demandée par le prospect. */
+const gardenPrecisionEditoriale: DemoClient = {
+  ...gardenPrecisionBase,
+  slug: "garden-precision",
+  gabarit: "sauge",
+  accroche: "Des jardins travaillés",
+  accrocheEmphase: "avec précision",
+};
+
+/** Version 2 : mise en page « paysage », pensée pour un artisan de l'extérieur. */
+const gardenPrecisionPaysage: DemoClient = {
+  ...gardenPrecisionBase,
+  slug: "garden-precision-paysage",
+  gabarit: "paysage",
+  couleurs: { principale: "#2f5d34", surPrincipale: "#ffffff", fond: "#f6f5f0", texte: "#15201a" },
+  accroche: "Votre extérieur, du premier croquis à la dernière finition",
+  creeLe: "2026-12-10",
+};
+
+export const demos: DemoClient[] = [
+  gardenPrecisionEditoriale,
+  gardenPrecisionPaysage,
   {
     // Exemple de référence (entreprise fictive) : à copier pour chaque nouveau prospect.
     slug: "exemple-institut",

@@ -17,6 +17,20 @@ export function BandeauDemo({ demo }: { demo: DemoClient }) {
         <strong>Aperçu de votre futur site</strong>
         <span className="text-slate-300"> — maquette réalisée pour {demo.nom} par {entreprise.nom}</span>
       </p>
+      {demo.variantes && demo.variantes.length > 1 && (
+        <nav aria-label="Versions de la maquette" className="flex items-center gap-1 rounded-full bg-white/10 p-1 text-xs">
+          {demo.variantes.map((v) => (
+            <Link
+              key={v.slug}
+              href={`/demo/${v.slug}`}
+              aria-current={v.slug === demo.slug ? "page" : undefined}
+              className={`rounded-full px-3 py-1 ${v.slug === demo.slug ? "bg-white font-semibold text-slate-900" : "text-slate-200 hover:text-white"}`}
+            >
+              {v.libelle}
+            </Link>
+          ))}
+        </nav>
+      )}
       <Link href={lienCommande(demo)} className="font-semibold text-violet-200 underline underline-offset-4 hover:text-white">
         Commander ce site →
       </Link>
