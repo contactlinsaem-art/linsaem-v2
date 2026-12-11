@@ -5,7 +5,8 @@ import { demos, estVisible, getDemo } from "@/content/demos";
 import { SiteDemo } from "@/components/demos/SiteDemo";
 import { SiteDemoSauge } from "@/components/demos/SiteDemoSauge";
 import { SiteDemoPaysage } from "@/components/demos/SiteDemoPaysage";
-import { BandeauDemo, BoutonFlottant, CommandeDemo } from "@/components/demos/CommandeDemo";
+import { SiteDemoModerne } from "@/components/demos/SiteDemoModerne";
+import { BandeauDemo } from "@/components/demos/CommandeDemo";
 
 /**
  * Maquette personnalisée d'un prospect (src/content/demos.ts).
@@ -47,17 +48,17 @@ export default async function DemoPage({ params }: PageProps<"/demo/[slug]">) {
   return (
     <>
       <BandeauDemo demo={demo} />
-      <main id="contenu" className="pb-20 sm:pb-0">
+      <main id="contenu">
         {demo.gabarit === "sauge" ? (
           <SiteDemoSauge demo={demo} />
         ) : demo.gabarit === "paysage" ? (
           <SiteDemoPaysage demo={demo} />
+        ) : demo.gabarit === "moderne" ? (
+          <SiteDemoModerne demo={demo} />
         ) : (
           <SiteDemo demo={demo} />
         )}
-        <CommandeDemo demo={demo} />
       </main>
-      <BoutonFlottant demo={demo} />
     </>
   );
 }

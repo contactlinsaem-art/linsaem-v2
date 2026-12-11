@@ -32,6 +32,10 @@ export function SiteDemoSauge({ demo }: { demo: DemoClient }) {
   const { contact } = demo;
   const categories = demo.categoriesServices ?? [];
   const realisations = demo.realisations ?? [];
+  const l = demo.libelles ?? {};
+  const titreServices = l.services ?? "Nos prestations";
+  const titreRealisations = l.realisations ?? "Réalisations";
+  const libelleApropos = l.apropos ?? "L'entreprise";
 
   return (
     <div className={`${display.variable} bg-[var(--fond)] text-[var(--t)]`} style={style}>
@@ -42,9 +46,9 @@ export function SiteDemoSauge({ demo }: { demo: DemoClient }) {
             <span className="block text-[0.65rem] tracking-[0.3em] text-[var(--p)] uppercase">{demo.metier}</span>
           </a>
           <nav aria-label={`Menu ${demo.nom}`} className="hidden gap-8 text-sm tracking-[0.15em] uppercase md:flex">
-            <a href="#prestations" className="hover:text-[var(--p)]">Prestations</a>
-            {realisations.length > 0 && <a href="#realisations" className="hover:text-[var(--p)]">Réalisations</a>}
-            <a href="#apropos" className="hover:text-[var(--p)]">L&apos;entreprise</a>
+            <a href="#prestations" className="hover:text-[var(--p)]">{titreServices.replace(/^Nos /, "")}</a>
+            {realisations.length > 0 && <a href="#realisations" className="hover:text-[var(--p)]">{titreRealisations}</a>}
+            <a href="#apropos" className="hover:text-[var(--p)]">{libelleApropos}</a>
             <a href="#contact" className="hover:text-[var(--p)]">Contact</a>
           </nav>
           <a href="#contact" className="text-sm underline underline-offset-4 md:hidden">Contact</a>
@@ -70,7 +74,7 @@ export function SiteDemoSauge({ demo }: { demo: DemoClient }) {
               {demo.appelAction} <ArrowRight aria-hidden="true" size={16} />
             </a>
             <a href="#prestations" className="text-sm tracking-[0.15em] uppercase underline underline-offset-8">
-              Nos prestations
+              {titreServices}
             </a>
           </div>
         </div>
@@ -112,8 +116,10 @@ export function SiteDemoSauge({ demo }: { demo: DemoClient }) {
       {/* Prestations */}
       <section id="prestations" className="mx-auto max-w-7xl scroll-mt-6 px-6 py-24">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-          <h2 className={`${serif} text-5xl font-medium sm:text-6xl`}>Nos prestations</h2>
-          <p className="max-w-sm opacity-80">{demo.contact.adresse ? `Interventions ${demo.contact.adresse}.` : demo.ville}</p>
+          <h2 className={`${serif} text-5xl font-medium sm:text-6xl`}>{titreServices}</h2>
+          <p className="max-w-sm opacity-80">
+            {l.servicesIntro ?? (demo.contact.adresse ? `Interventions ${demo.contact.adresse}.` : demo.ville)}
+          </p>
         </div>
         {categories.length > 0 ? (
           <FilterGrid
@@ -149,7 +155,7 @@ export function SiteDemoSauge({ demo }: { demo: DemoClient }) {
             )}
           </div>
           <div className="px-6 py-20 sm:px-14 lg:py-28">
-            <p className="text-xs tracking-[0.3em] uppercase">L&apos;entreprise</p>
+            <p className="text-xs tracking-[0.3em] uppercase">{libelleApropos}</p>
             <h2 className={`${serif} mt-6 text-5xl leading-tight font-medium`}>{demo.apropos.titre}</h2>
             {demo.apropos.paragraphes.map((p) => (
               <p key={p} className="mt-6 text-lg leading-relaxed">{p}</p>
@@ -173,7 +179,7 @@ export function SiteDemoSauge({ demo }: { demo: DemoClient }) {
       {/* Réalisations */}
       {realisations.length > 0 && (
         <section id="realisations" className="mx-auto max-w-7xl scroll-mt-6 px-6 py-24">
-          <h2 className={`${serif} text-5xl font-medium sm:text-6xl`}>Réalisations</h2>
+          <h2 className={`${serif} text-5xl font-medium sm:text-6xl`}>{titreRealisations}</h2>
           <div className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-2">
             {realisations.map((r) => (
               <article key={r.titre} className="group">
@@ -240,8 +246,8 @@ export function SiteDemoSauge({ demo }: { demo: DemoClient }) {
             ) : null}
           </div>
           <div className="bg-[var(--doux)] p-8 sm:p-12">
-            <h3 className={`${serif} text-3xl font-medium`}>Votre projet</h3>
-            <p className="mt-3 opacity-80">Décrivez votre extérieur et vos envies, nous revenons vers vous rapidement.</p>
+            <h3 className={`${serif} text-3xl font-medium`}>{l.formulaire ?? "Votre projet"}</h3>
+            <p className="mt-3 opacity-80">{l.formulaireIntro ?? "Décrivez votre besoin, nous revenons vers vous rapidement."}</p>
             <div className="mt-8">
               <DemoForm submitLabel="Envoyer ma demande" submitClassName={`${boutonSombre} justify-center`} noteClassName="opacity-70">
                 <div>
@@ -253,7 +259,7 @@ export function SiteDemoSauge({ demo }: { demo: DemoClient }) {
                   <input id="sauge-demo-tel" type="tel" autoComplete="tel" className={champ} />
                 </div>
                 <div>
-                  <label htmlFor="sauge-demo-projet" className="text-sm">Votre projet</label>
+                  <label htmlFor="sauge-demo-projet" className="text-sm">{l.message ?? "Votre projet"}</label>
                   <textarea id="sauge-demo-projet" rows={3} className={champ} />
                 </div>
               </DemoForm>

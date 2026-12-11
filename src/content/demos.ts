@@ -34,8 +34,10 @@ export type DemoClient = {
    *   prestations filtrables, bloc coloré, réalisations) ; « ambiance » est alors ignorée
    * - paysage : artisans du bâtiment et de l'extérieur (hero photo plein écran, trois pôles d'activité,
    *   étapes du chantier, réalisations en mosaïque, zone d'intervention) ; « ambiance » est ignorée
+   * - moderne : beauté, bien-être, commerces (typographie grotesque XXL, cartes arrondies en mosaïque,
+   *   carte des tarifs, galerie défilante, FAQ) ; « ambiance » est ignorée
    */
-  gabarit?: "standard" | "sauge" | "paysage";
+  gabarit?: "standard" | "sauge" | "paysage" | "moderne";
   /**
    * Autres versions de maquette du même prospect : un sélecteur apparaît dans le bandeau LINSAEM.
    * Lister toutes les versions, y compris la page courante.
@@ -81,6 +83,24 @@ export type DemoClient = {
   galerie?: PhotoDemo[];
   /** Chantiers ou projets réels du prospect (gabarit sauge) */
   realisations?: { titre: string; lieu?: string; description: string; photo?: PhotoDemo }[];
+  /** Textes d'interface propres au métier (gabarits sauge et paysage) ; valeurs par défaut sinon */
+  libelles?: {
+    /** Titre de la section services (« Nos prestations ») */
+    services?: string;
+    /** Phrase à côté du titre des services */
+    servicesIntro?: string;
+    /** Surtitre de la section à propos (« L'entreprise ») */
+    apropos?: string;
+    /** Titre de la section réalisations (« Réalisations ») */
+    realisations?: string;
+    /** Titre et texte du formulaire de contact */
+    formulaire?: string;
+    formulaireIntro?: string;
+    /** Libellé du champ de message */
+    message?: string;
+  };
+  /** Questions fréquentes (gabarit moderne) */
+  faq?: { question: string; reponse: string }[];
   /** Déroulé d'une intervention (gabarit paysage) */
   etapes?: { titre: string; texte: string }[];
   /** Villes ou secteurs d'intervention (gabarit paysage) */
@@ -129,6 +149,7 @@ const gardenPrecisionBase: Omit<DemoClient, "slug" | "gabarit" | "accroche"> = {
   introduction:
     "Paysagiste à Clermont-Ferrand, Garden Precision conçoit, entretient et rénove vos extérieurs : terrasses, allées, maçonnerie paysagère, plantations et taille. Un seul interlocuteur, de la première visite aux dernières finitions.",
   appelAction: "Demander un devis",
+  libelles: { formulaireIntro: "Décrivez votre extérieur et vos envies, nous revenons vers vous rapidement." },
   photoPrincipale: photo("jardin-piscine", "Jardin paysager avec piscine, pelouse et massifs plantés sous un ciel bleu"),
   photoSecondaire: photo("terrasse-bois-piscine", ""),
   atouts: ["Devis gratuit", "Particuliers & professionnels", "Création · Entretien · Rénovation", "Clermont-Ferrand & Puy-de-Dôme", "Finitions soignées"],
@@ -286,7 +307,179 @@ const gardenPrecisionPaysage: DemoClient = {
   creeLe: "2026-12-10",
 };
 
+/* ------------------------------------------------------------------------------------------------
+ * La Pause Brune (Instagram @lapausebrune), prothésiste ongulaire à Beynost — déc. 2026.
+ * Tarifs repris de sa story à la une « Tarifs ». Photos issues de ses publications (maquette privée).
+ * ---------------------------------------------------------------------------------------------- */
+
+const photoPB = (fichier: string, alt: string): PhotoDemo => ({ src: `/demos/la-pause-brune/${fichier}.jpg`, alt });
+
+const variantesPauseBrune = [
+  { slug: "la-pause-brune", libelle: "Version élégante" },
+  { slug: "la-pause-brune-moderne", libelle: "Version moderne" },
+];
+
+const laPauseBrune: DemoClient = {
+  slug: "la-pause-brune",
+  variantes: variantesPauseBrune,
+  nom: "La Pause Brune",
+  metier: "Prothésiste ongulaire",
+  ville: "Beynost",
+  gabarit: "sauge",
+  ambiance: "elegant",
+  couleurs: { principale: "#6b1a24", fond: "#f7f1ec", texte: "#2b1a1c" },
+  surtitre: "Prothésiste ongulaire · Beynost",
+  accroche: "Des ongles soignés,",
+  accrocheEmphase: "le temps d'une pause",
+  introduction:
+    "Gel sans limage, remplissage, French et nail art : à Beynost, La Pause Brune prend soin de vos ongles naturels, dans un moment rien que pour vous.",
+  appelAction: "Prendre rendez-vous",
+  photoPrincipale: photoPB("bordeaux", "Mains aux ongles amande vernis bordeaux profond"),
+  photoSecondaire: photoPB("french-amande", ""),
+  atouts: ["Gel sans limage", "Respect de l'ongle naturel", "French intemporelle", "Nail art", "Sur rendez-vous", "Beynost"],
+  libelles: {
+    services: "Prestations & tarifs",
+    servicesIntro: "Technique du gel sans limage, pour une tenue durable et un ongle naturel préservé.",
+    apropos: "La Pause Brune",
+    realisations: "Coups de cœur",
+    formulaire: "Réserver ma pose",
+    formulaireIntro: "Indiquez la prestation souhaitée et vos disponibilités : je vous réponds rapidement pour fixer le rendez-vous.",
+    message: "Prestation et disponibilités",
+  },
+  categoriesServices: [
+    { valeur: "pose", libelle: "Poses" },
+    { valeur: "entretien", libelle: "Entretien & dépose" },
+    { valeur: "options", libelle: "Options" },
+  ],
+  services: [
+    {
+      categorie: "pose",
+      titre: "Gel couleur unie",
+      prix: "30 €",
+      description: "Pose de gel sur ongle naturel, sans limage : une couleur brillante et une tenue durable, sans abîmer l'ongle.",
+      photo: photoPB("gel-bordeaux", "Ongles courts vernis bordeaux sur fond sombre"),
+    },
+    {
+      categorie: "pose",
+      titre: "Gel sur capsules",
+      prix: "35 €",
+      description: "Pour gagner en longueur et choisir la forme qui vous ressemble, avec la même finition soignée.",
+      photo: photoPB("capsules-amande", "Ongles longs en amande, rose lacté"),
+    },
+    {
+      categorie: "entretien",
+      titre: "Remplissage",
+      prix: "30 €",
+      description: "Toutes les trois semaines, pour garder des ongles impeccables tout en suivant leur pousse.",
+      photo: photoPB("remplissage-nude", "Ongles nude brillants, main posée sur un gant noir"),
+    },
+    {
+      categorie: "entretien",
+      titre: "Dépose",
+      prix: "10 €",
+      description: "Retrait du gel en douceur, sans arracher ni affiner l'ongle naturel.",
+      photo: photoPB("depose-naturel", "Ongles courts et naturels, finition nude"),
+    },
+    {
+      categorie: "entretien",
+      titre: "Dépose complète + manucure",
+      prix: "15 €",
+      description: "Retrait du gel suivi d'une manucure, pour repartir sur des ongles nets et en bonne santé.",
+      photo: photoPB("manucure", "Main aux ongles naturels soignés devant de la verdure"),
+    },
+    {
+      categorie: "options",
+      titre: "French",
+      prix: "+ 5 €",
+      description: "Une base nude, des pointes blanches et une finition glossy : l'élégance intemporelle.",
+      photo: photoPB("french", "French manucure classique sur ongles amande"),
+    },
+    {
+      categorie: "options",
+      titre: "Nail art",
+      prix: "+ 5 €",
+      description: "Motifs, effets et petites touches créatives, selon vos envies et la saison.",
+      photo: photoPB("nail-art", "Nail art aux motifs verts sur ongles nude"),
+    },
+  ],
+  apropos: {
+    titre: "Une parenthèse rien que pour vous",
+    paragraphes: [
+      "La Pause Brune, c'est un rendez-vous pour prendre soin de soi, à Beynost : on s'installe, on choisit sa teinte et on prend le temps.",
+      "Je travaille le gel sans limage, une technique qui préserve l'ongle naturel tout en offrant une tenue durable. Nude, French, bordeaux profond ou nail art : chaque pose est adaptée à vos mains et à votre style.",
+    ],
+    photo: photoPB("pause", "Logo La Pause Brune en lettres brillantes sur fond bordeaux"),
+  },
+  realisations: [
+    { titre: "French classique", description: "Base nude, pointes blanches et finition glossy : le coup de cœur dont on ne se lasse pas.", photo: photoPB("french-classique", "French manucure sur ongles amande") },
+    { titre: "Bordeaux profond", description: "Une teinte riche et chic, parfaite pour l'automne et les fêtes.", photo: photoPB("bordeaux-chic", "Ongles bordeaux avec une bague") },
+    { titre: "Dégradé lacté", description: "Un fondu tout en douceur du rose au blanc, pour un effet naturel et lumineux.", photo: photoPB("degrade", "Ongles en dégradé rose et blanc") },
+    { titre: "Nail art de fêtes", description: "Une touche scintillante pour célébrer la fin d'année.", photo: photoPB("noel", "Ongles nude décorés tenant une boule de Noël rouge") },
+  ],
+  contact: {
+    adresse: "Beynost (Ain)",
+    horaires: ["Sur rendez-vous", "Réservation par message privé Instagram"],
+    instagram: "lapausebrune",
+  },
+  formule: "pro",
+  creeLe: "2026-12-11",
+  expireLe: "2027-02-15",
+};
+
+/** Version 2 : gabarit moderne, tutoiement comme sur son Instagram. */
+const laPauseBruneModerne: DemoClient = {
+  ...laPauseBrune,
+  slug: "la-pause-brune-moderne",
+  gabarit: "moderne",
+  couleurs: { principale: "#6b1a24", surPrincipale: "#fbeff0", fond: "#faf6f2", texte: "#1f1416" },
+  surtitre: "Prothésiste ongulaire à Beynost",
+  accroche: "Offre-toi",
+  accrocheEmphase: "une vraie pause",
+  introduction:
+    "Gel sans limage, French, nail art : des ongles nets et brillants qui respectent ton ongle naturel. Sur rendez-vous, à Beynost.",
+  appelAction: "Réserver ma pose",
+  libelles: {
+    services: "La carte",
+    servicesIntro: "Technique du gel sans limage : une tenue durable, sans affiner l'ongle naturel.",
+    apropos: "L'esprit Pause Brune",
+    realisations: "Les dernières poses",
+    formulaire: "Réserve ta pause",
+    formulaireIntro: "Envoie-moi la prestation qui te fait envie et tes disponibilités : je te réponds vite pour fixer ton rendez-vous.",
+    message: "Prestation et disponibilités",
+  },
+  apropos: {
+    titre: "Un moment rien que pour toi",
+    paragraphes: [
+      "Chez La Pause Brune, on s'installe, on choisit sa teinte et on prend le temps. Nude, French, bordeaux profond ou nail art : chaque pose est pensée pour tes mains et ton style.",
+      "Je travaille le gel sans limage, une technique qui préserve l'ongle naturel tout en offrant une tenue durable.",
+    ],
+    photo: laPauseBrune.apropos.photo,
+  },
+  faq: [
+    {
+      question: "C'est quoi, le gel sans limage ?",
+      reponse:
+        "Une technique de pose qui ne demande pas de limer la surface de l'ongle naturel : il reste plus épais et plus sain, et le gel tient tout aussi bien.",
+    },
+    {
+      question: "Combien de temps tient une pose ?",
+      reponse: "Je conseille un remplissage toutes les trois semaines, pour suivre la pousse et garder des ongles impeccables.",
+    },
+    {
+      question: "Comment réserver ?",
+      reponse: "Par message privé sur Instagram (@lapausebrune) : indique la prestation souhaitée et tes disponibilités.",
+    },
+    {
+      question: "Où se trouve La Pause Brune ?",
+      reponse: "À Beynost, dans l'Ain. L'adresse exacte t'est envoyée à la confirmation du rendez-vous.",
+    },
+  ],
+  creeLe: "2026-12-11",
+};
+
 export const demos: DemoClient[] = [
+  laPauseBrune,
+  laPauseBruneModerne,
   gardenPrecisionEditoriale,
   gardenPrecisionPaysage,
   {
