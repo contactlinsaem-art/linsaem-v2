@@ -36,8 +36,12 @@ export type DemoClient = {
    *   étapes du chantier, réalisations en mosaïque, zone d'intervention) ; « ambiance » est ignorée
    * - moderne : beauté, bien-être, commerces (typographie grotesque XXL, cartes arrondies en mosaïque,
    *   carte des tarifs, galerie défilante, FAQ) ; « ambiance » est ignorée
+   * - performance : coachs sportifs, salles (sombre, titres XXL en capitales, offres en cartes,
+   *   4 raisons, déroulé en étapes, FAQ) ; inspiré des modèles de coachs « dark » (ex. Fightness sur Framer)
+   * - editorial : coachs et accompagnements (fond clair, titre condensé + italique, photos en arche,
+   *   chiffres, offres en 3 colonnes, parcours, FAQ) ; inspiré des modèles « warm editorial » (ex. ColeStrong)
    */
-  gabarit?: "standard" | "sauge" | "paysage" | "moderne";
+  gabarit?: "standard" | "sauge" | "paysage" | "moderne" | "performance" | "editorial";
   /**
    * Autres versions de maquette du même prospect : un sélecteur apparaît dans le bandeau LINSAEM.
    * Lister toutes les versions, y compris la page courante.
@@ -99,7 +103,15 @@ export type DemoClient = {
     /** Libellé du champ de message */
     message?: string;
   };
-  /** Questions fréquentes (gabarit moderne) */
+  /** Liens réels du prospect (prise de rendez-vous, formulaire…) : le premier est l'appel à l'action principal */
+  liens?: { libelle: string; url: string }[];
+  /** Offres détaillées (gabarits performance et editorial) ; pas de prix inventé : « prix » seulement s'il est public */
+  offres?: { titre: string; sousTitre?: string; description: string; points: string[]; prix?: string; miseEnAvant?: boolean }[];
+  /** Arguments clés, par exemple « 4 raisons » (gabarits performance et editorial) */
+  piliers?: { titre: string; texte: string }[];
+  /** Parcours, diplômes (gabarits performance et editorial) */
+  parcours?: { titre: string; elements: string[] }[];
+  /** Questions fréquentes (gabarits moderne, performance et editorial) */
   faq?: { question: string; reponse: string }[];
   /** Déroulé d'une intervention (gabarit paysage) */
   etapes?: { titre: string; texte: string }[];
@@ -477,7 +489,129 @@ const laPauseBruneModerne: DemoClient = {
   creeLe: "2026-12-11",
 };
 
+/* ------------------------------------------------------------------------------------------------
+ * Martin Coaching (Instagram @coach_mp_), coach sportif à Plabennec / Brest et en ligne — déc. 2026.
+ * Contenus tirés de ses publications, de sa page Calendly (appel découverte) et de son formulaire de bilan.
+ * Aucun tarif public : pas de prix affiché. Aucun avis client inventé.
+ * Deux versions inspirées de modèles du web : Fightness (sombre) et ColeStrong (éditorial clair), sur Framer.
+ * ---------------------------------------------------------------------------------------------- */
+
+const photoMP = (fichier: string, alt: string): PhotoDemo => ({ src: `/demos/martin-coaching/${fichier}.jpg`, alt });
+
+const variantesMartin = [
+  { slug: "martin-coaching", libelle: "Version performance" },
+  { slug: "martin-coaching-editorial", libelle: "Version éditoriale" },
+];
+
+const martinCoaching: DemoClient = {
+  slug: "martin-coaching",
+  variantes: variantesMartin,
+  gabarit: "performance",
+  nom: "Martin Coaching",
+  metier: "Coach sportif",
+  ville: "Plabennec",
+  ambiance: "moderne",
+  couleurs: { principale: "#d4ad4c", surPrincipale: "#15162b", fond: "#101122", texte: "#f4f1e8" },
+  surtitre: "Coach sportif diplômé d'État · 15 ans de rugby",
+  accroche: "Créer des corps",
+  accrocheEmphase: "complets",
+  introduction:
+    "Un coaching 100 % personnalisé pour te rendre plus fort, plus endurant et plus à l'aise dans ton corps. À Plabennec, autour de Brest, et en ligne.",
+  appelAction: "Réserver mon appel découverte",
+  liens: [
+    { libelle: "Réserver mon appel découverte", url: "https://calendly.com/martincoaching-contact/nouvelle-reunion" },
+    { libelle: "Recevoir mon bilan offert", url: "https://docs.google.com/forms/d/e/1FAIpQLScAptEV9F5Wp9_BRorATW5PLaySphLGdcPksmMmSrNmzj_QHA/viewform" },
+  ],
+  photoPrincipale: photoMP("seance", "Séance d'entraînement fonctionnel en salle : port d'un sac lesté de 20 kg"),
+  atouts: ["Diplômé d'État", "15 ans de rugby", "100 % personnalisé", "Entraînement fonctionnel", "Plabennec · Brest · En ligne", "Bilan offert"],
+  chiffres: [
+    { valeur: 15, libelle: "ans de rugby" },
+    { valeur: 3, libelle: "ans de coaching en salle" },
+    { valeur: 100, suffixe: " %", libelle: "personnalisé" },
+    { valeur: 48, suffixe: " h", libelle: "pour recevoir ton bilan" },
+  ],
+  services: [],
+  offres: [
+    {
+      titre: "Bilan personnalisé",
+      sousTitre: "Offert · réponse sous 48 h",
+      description: "Réponds à quelques questions en 2 minutes : tu reçois par email ton point de départ et un plan simple pour avancer.",
+      points: ["Tes 3 priorités pour atteindre ton objectif", "Tes repères énergétiques (calories, protéines)", "Un premier plan d'action simple"],
+    },
+    {
+      titre: "Coaching en présentiel",
+      sousTitre: "Plabennec · Brest et alentours",
+      description: "On s'entraîne ensemble, là où ça t'arrange : en salle, à domicile ou en extérieur.",
+      points: ["Programme adapté à ton niveau et à ton matériel", "Technique corrigée à chaque séance", "Progression en sécurité, sans peur de te blesser"],
+      miseEnAvant: true,
+    },
+    {
+      titre: "Coaching en ligne",
+      sousTitre: "Où que tu sois",
+      description: "Le même accompagnement à distance, avec un programme qui évolue chaque mois selon tes retours.",
+      points: ["Programme calé sur ton emploi du temps", "Suivi régulier pour garder la motivation", "Un coach joignable quand tu bloques"],
+    },
+  ],
+  piliers: [
+    { titre: "Pousser, tirer, porter", texte: "Un corps capable de soulever, porter et tirer sans que le dos lâche." },
+    { titre: "Être endurant", texte: "Finir ta séance, ton match ou ta journée sans être cuit." },
+    { titre: "Mieux bouger", texte: "Te relever du sol, monter les escaliers, porter tes courses facilement." },
+    { titre: "Reprendre sereinement", texte: "Un programme à ton niveau, sans peur de te blesser." },
+  ],
+  etapes: [
+    { titre: "Ton bilan offert", texte: "Tu réponds au questionnaire en 2 minutes et reçois tes 3 priorités sous 48 h." },
+    { titre: "L'appel découverte", texte: "15 minutes au téléphone pour parler de ton objectif, de ce qui te freine et de ton plan. Gratuit, sans engagement." },
+    { titre: "Ton programme", texte: "Un programme adapté à ton niveau, ton emploi du temps et ton matériel." },
+    { titre: "Le suivi", texte: "Ton programme évolue chaque mois selon tes retours, pour progresser en sécurité." },
+  ],
+  apropos: {
+    titre: "Salut, moi c'est Martin",
+    paragraphes: [
+      "Le rugby m'a donné le goût de l'entraînement. La salle m'a appris à écouter : en 3 ans, j'ai vu des gens reprendre confiance et retrouver le plaisir de bouger, alors qu'ils pensaient « ne pas être faits pour le sport ».",
+      "Je ne travaille pas seulement des muscles, je travaille des mouvements : ceux dont tu as besoin pour te relever du sol, porter tes courses, jouer avec tes enfants, courir… et durer.",
+    ],
+    photo: photoMP("portrait", "Martin, coach sportif, bras croisés en maillot de sport"),
+  },
+  parcours: [
+    { titre: "Diplômes", elements: ["BPJEPS Activités pour tous", "BPJEPS Activités de la forme, mention cours collectifs, musculation et haltérophilie"] },
+    { titre: "Sport", elements: ["Rugby depuis 15 ans au Rugby Club Plabennec"] },
+  ],
+  clienteles: [
+    { titre: "Pour qui ?", texte: "Tout le monde : débutant ou sportif confirmé, 20 ou 60 ans, en reprise après une pause ou une blessure. On part de ton niveau, jamais d'un modèle." },
+    { titre: "Pour quoi ?", texte: "Performer, te sentir bien dans ton corps, mieux vieillir, reprendre confiance." },
+    { titre: "Où ?", texte: "Là où ça t'arrange : en salle, à domicile, en extérieur ou à distance." },
+  ],
+  faq: [
+    { question: "Je ne suis pas sportif, c'est pour moi ?", reponse: "Oui. Pas besoin d'être sportif pour commencer : on part de ton niveau, sans jugement et sans objectif impossible, étape par étape." },
+    { question: "Comment se passe le bilan offert ?", reponse: "Tu remplis un court questionnaire (2 minutes). Sous 48 h, tu reçois par email tes 3 priorités, tes repères énergétiques et un premier plan d'action." },
+    { question: "Et l'appel découverte ?", reponse: "15 minutes au téléphone, à l'heure que tu choisis : ton objectif, ce qui te freine, les premières actions. Gratuit, sans engagement, sans pression." },
+    { question: "Tu coaches où ?", reponse: "À Plabennec, Brest et alentours, en salle, à domicile ou en extérieur. Et en ligne, où que tu sois." },
+    { question: "J'ai eu une blessure, je peux reprendre ?", reponse: "C'est justement une reprise que l'on prépare ensemble : un programme à ton niveau pour reprendre sereinement, sans peur de te blesser." },
+  ],
+  contact: {
+    email: "martincoaching.contact@gmail.com",
+    adresse: "Plabennec, Brest et en ligne",
+    instagram: "coach_mp_",
+  },
+  libelles: { formulaire: "Prêt à te lancer ?", formulaireIntro: "Commence par ton bilan offert, ou réserve directement 15 minutes au téléphone avec moi." },
+  formule: "pro",
+  creeLe: "2026-12-12",
+  expireLe: "2027-02-28",
+};
+
+const martinCoachingEditorial: DemoClient = {
+  ...martinCoaching,
+  slug: "martin-coaching-editorial",
+  gabarit: "editorial",
+  couleurs: { principale: "#1c1d3a", surPrincipale: "#f6f1e6", fond: "#f6f1e6", texte: "#1c1d3a" },
+  surtitre: "Le bon exercice, au bon dosage, au bon moment",
+  accroche: "Le bon entraînement dépend",
+  accrocheEmphase: "de toi",
+};
+
 export const demos: DemoClient[] = [
+  martinCoaching,
+  martinCoachingEditorial,
   laPauseBrune,
   laPauseBruneModerne,
   gardenPrecisionEditoriale,

@@ -6,6 +6,8 @@ import { SiteDemo } from "@/components/demos/SiteDemo";
 import { SiteDemoSauge } from "@/components/demos/SiteDemoSauge";
 import { SiteDemoPaysage } from "@/components/demos/SiteDemoPaysage";
 import { SiteDemoModerne } from "@/components/demos/SiteDemoModerne";
+import { SiteDemoPerformance } from "@/components/demos/SiteDemoPerformance";
+import { SiteDemoEditorial } from "@/components/demos/SiteDemoEditorial";
 import { BandeauDemo } from "@/components/demos/CommandeDemo";
 
 /**
@@ -55,6 +57,10 @@ export default async function DemoPage({ params }: PageProps<"/demo/[slug]">) {
           <SiteDemoPaysage demo={demo} />
         ) : demo.gabarit === "moderne" ? (
           <SiteDemoModerne demo={demo} />
+        ) : demo.gabarit === "performance" ? (
+          <SiteDemoPerformance demo={demo} />
+        ) : demo.gabarit === "editorial" ? (
+          <SiteDemoEditorial demo={demo} />
         ) : (
           <SiteDemo demo={demo} />
         )}
